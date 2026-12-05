@@ -144,31 +144,7 @@
   .cover-with-service > .service-countdown:is(:hover, :focus-visible) { scale: none; }
 }
 
-.experience-entry.service-experience {
-  padding-inline: 16px;
-  margin-bottom: 12px;
-  border-top-color: var(--blue);
-  background: color-mix(in srgb, var(--blue) 4%, var(--paper));
-}
-
-.service-experience-heading {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-}
-
-.service-experience-status {
-  padding: 3px 9px;
-  border: 1px solid color-mix(in srgb, var(--blue) 28%, transparent);
-  border-radius: 999px;
-  color: var(--blue);
-  font-size: 11px;
-  font-weight: 650;
-  line-height: 1.35;
-}
-
-.service-experience .service-experience-period { margin: 8px 0 0; }
+.experience-entry.service-experience { border-top-color: var(--blue); }
 
 .service-experience-progress {
   display: grid;
