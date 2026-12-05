@@ -1,31 +1,28 @@
-.cover-with-service > .cover {
-  height: calc(100svh - 184px);
-  min-height: 510px;
-}
-
-@media (max-width: 650px) {
-  .folio.folio-home .cover-with-service > .cover {
-    height: min(700px, calc(100svh - 216px));
-    min-height: 460px;
-  }
+.cover-with-service {
+  --cover-x: 0px;
+  --cover-y: 0px;
+  position: relative;
+  display: flow-root;
 }
 
 .service-countdown {
   --glass-sheen: color-mix(in srgb, white 64%, var(--paper));
   --glass-ease: cubic-bezier(.22, 1, .36, 1);
+  --countdown-ink: var(--ink);
+  --countdown-accent: var(--blue);
   display: grid;
-  gap: 6px;
-  width: min(100%, 242px);
-  margin: 0 auto;
-  padding: 11px 16px 13px;
+  gap: 4px;
+  width: min(100%, 296px);
+  margin: 8px auto 0;
+  padding: 9px 14px 10px;
   border: 1px solid color-mix(in srgb, white 24%, var(--soft-line));
-  border-radius: 20px;
+  border-radius: 17px;
   background: linear-gradient(155deg, var(--glass-sheen), transparent 67%),
     color-mix(in srgb, var(--blue) 6%, transparent);
   box-shadow: inset 0 1px 1px #ffffff8c, inset 0 -1px 4px #ffffff30, 0 8px 22px #15172515;
   backdrop-filter: blur(16px) saturate(155%);
+  color: var(--countdown-ink);
   font-variant-numeric: tabular-nums;
-  transition: width .52s var(--glass-ease);
 }
 
 :root[data-theme='dark'] .service-countdown {
@@ -47,17 +44,19 @@
 }
 
 .service-countdown-percent, .service-countdown-label .fa-icon {
-  color: var(--blue);
+  color: var(--countdown-accent);
 }
 
-.service-countdown-percent .fa-icon { color: var(--ink); opacity: .65; }
+.service-countdown-percent .fa-icon { color: var(--countdown-ink); opacity: .65; }
 
 .service-countdown-clock {
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 650;
   letter-spacing: -.045em;
   line-height: 1.25;
 }
+
+.service-countdown-clock[aria-hidden='true'] { white-space: nowrap; }
 
 .service-countdown-unit {
   margin-inline-start: 2px;
@@ -68,13 +67,13 @@
 .service-countdown-colon { margin-inline: 3px; }
 
 .service-progress {
+  position: relative;
   height: 3px;
-  overflow: hidden;
   border-radius: 999px;
   background: color-mix(in srgb, var(--blue) 15%, var(--paper));
 }
 
-.service-progress > span {
+.service-progress-fill {
   display: block;
   height: 100%;
   border-radius: inherit;
@@ -82,24 +81,67 @@
 }
 
 .service-countdown .service-progress {
-  height: 5px;
+  height: 4px;
+  background: color-mix(in srgb, var(--countdown-accent) 20%, transparent);
   transition: transform .52s var(--glass-ease);
 }
 
-.service-countdown .service-progress > span {
-  background: linear-gradient(90deg, var(--blue), color-mix(in srgb, var(--blue) 42%, #35d4cb));
+.service-countdown .service-progress-fill {
+  background: linear-gradient(90deg, var(--countdown-accent), color-mix(in srgb, var(--countdown-accent) 55%, #35d4cb));
 }
 
-.service-countdown:focus-visible { width: min(100%, 310px); }
 .service-countdown:focus-visible .service-progress { transform: scaleY(1.6); }
 
 @media (hover: hover) and (pointer: fine) {
-  .service-countdown:hover { width: min(100%, 310px); }
   .service-countdown:hover .service-progress { transform: scaleY(1.6); }
 }
 
+@media (min-width: 651px) {
+  .cover-with-service { perspective: 1000px; }
+
+  .cover-with-service > .service-countdown {
+    --countdown-ink: #f4f3ef;
+    --countdown-accent: color-mix(in srgb, var(--blue) 40%, white);
+    position: absolute;
+    z-index: 6;
+    top: max(54px, 12%);
+    right: clamp(26px, 8vw, 112px);
+    width: clamp(170px, 17vw, 214px);
+    margin: 0;
+    border-color: #ffffff58;
+    background: linear-gradient(150deg, #ffffff24, transparent 70%), #171a26bb;
+    box-shadow: inset 0 1px 1px #ffffff40, 0 9px 24px #0005;
+    transform: rotate(7deg);
+    rotate: var(--tilt-axis-x, 1) var(--tilt-axis-y, 0) 0 calc(var(--tilt-angle, 0deg) * .7);
+    translate: calc(var(--cover-x) * -.45) calc(var(--cover-y) * -.45);
+    transition: scale .42s var(--glass-ease);
+  }
+
+  .cover-with-service > .service-countdown:focus-visible { outline-color: var(--countdown-accent); }
+  .cover-with-service > .service-countdown:is(:hover, :focus-visible) { scale: 1.04; }
+  .service-countdown-clock { font-size: clamp(17px, 1.65vw, 20px); }
+}
+
+@media (min-width: 651px) and (max-width: 900px) {
+  .cover-with-service > .service-countdown {
+    top: max(44px, 10%);
+    right: 5%;
+  }
+}
+
+@media (max-width: 650px) {
+  .folio.folio-home .cover-with-service > .cover {
+    height: min(700px, calc(100svh - 212px - env(safe-area-inset-bottom, 0px)));
+    min-height: 270px;
+  }
+}
+
+@media (max-width: 650px) and (max-height: 680px) {
+  .folio .cover-with-service .chip-draw { top: 69%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .service-countdown, .service-countdown .service-progress { transition: none; }
+  .cover-with-service > .service-countdown:is(:hover, :focus-visible) { scale: none; }
 }
 
 .experience-entry.service-experience {
@@ -133,21 +175,20 @@
   grid-template-columns: 1fr auto;
   align-items: center;
   gap: 12px;
-  margin-block: 10px 12px;
+  margin-top: 10px;
   color: var(--blue);
   font-size: 11px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
 
-.service-promotions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  font-size: 12px;
-  line-height: 1.5;
-  font-variant-numeric: tabular-nums;
+.service-progress-marker {
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  translate: -50% -50%;
+  border: 1px solid var(--paper);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--blue) 68%, var(--paper));
 }
-
-.service-promotions dt { font-weight: 650; }
-.service-promotion-note { margin-top: 2px; color: var(--blue); font-size: 11px; }

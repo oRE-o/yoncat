@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getMilitaryServiceProgress, militaryService } from '../../data/militaryService';
+import { getMilitaryServiceProgress, militaryService, promotionMilestones } from '../../data/militaryService';
 import type { LanguageCode } from '../../data/i18n';
 import Icon from './Icon';
 import './MilitaryService.css';
@@ -17,7 +17,6 @@ const serviceCopy = {
     day: '일',
     enlistment: '입대',
     discharge: '전역',
-    dateConflict: '전역일 이후 · 일정 확인 필요',
     duration: ['일', '시간', '분', '초'],
   },
   en: {
@@ -31,7 +30,6 @@ const serviceCopy = {
     day: 'd',
     enlistment: 'Enlisted',
     discharge: 'Discharge',
-    dateConflict: 'After discharge · date to confirm',
     duration: [' days', ' hours', ' minutes', ' seconds'],
   },
   jp: {
@@ -45,7 +43,6 @@ const serviceCopy = {
     day: '日',
     enlistment: '入隊',
     discharge: '除隊',
-    dateConflict: '除隊日以降 · 日程要確認',
     duration: ['日', '時間', '分', '秒'],
   },
 };
@@ -66,10 +63,13 @@ function useServiceClock(interval: number) {
   return getMilitaryServiceProgress(now);
 }
 
-function ServiceProgressBar({ percentage, label }: { percentage: number; label: string }) {
+function ServiceProgressBar({ percentage, label, milestones }: { percentage: number; label: string; milestones?: readonly number[] }) {
   return (
     <div className="service-progress" role="progressbar" aria-label={label} aria-valuenow={percentage}>
-      <span style={{ width: `${percentage}%` }} />
+      <span className="service-progress-fill" style={{ width: `${percentage}%` }} />
+      {milestones?.map(position => (
+        <span className="service-progress-marker" key={position} style={{ left: `${position}%` }} aria-hidden="true" />
+      ))}
     </div>
   );
 }
@@ -128,18 +128,9 @@ export function MilitaryServiceExperience({ language }: { language: LanguageCode
         {copy.discharge} <ServiceDate date={militaryService.dischargedOn} />
       </p>
       <div className="service-experience-progress">
-        <ServiceProgressBar percentage={percentage} label={copy.progress} />
+        <ServiceProgressBar percentage={percentage} label={copy.progress} milestones={promotionMilestones} />
         <span>{percentage.toFixed(1)}%</span>
       </div>
-      <dl className="service-promotions">
-        {militaryService.promotions.map(({ date, title }) => (
-          <div key={date}>
-            <dt>{title[language]}</dt>
-            <dd><ServiceDate date={date} /></dd>
-            {date > militaryService.dischargedOn && <dd className="service-promotion-note">{copy.dateConflict}</dd>}
-          </div>
-        ))}
-      </dl>
     </article>
   );
 }

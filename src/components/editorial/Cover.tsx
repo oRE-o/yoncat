@@ -27,7 +27,8 @@ export default function Cover({ language }: { language: LanguageCode }) {
   }, []);
   useEffect(() => {
     const cover = coverRef.current;
-    if (!cover) return;
+    const poster = cover?.parentElement;
+    if (!cover || !poster) return;
     const art = cover.querySelector<HTMLElement>('.cover-art');
     const decorations = Array.from(cover.querySelectorAll<HTMLElement>('.cover-chip, .cover-spark')).map(element => ({ element, blur: 0, targetBlur: 0 }));
     let frame = 0;
@@ -47,11 +48,11 @@ export default function Cover({ language }: { language: LanguageCode }) {
       focusX += (targetFocusX - focusX) * .08;
       focusY += (targetFocusY - focusY) * .08;
       blur += (targetBlur - blur) * .08;
-      cover.style.setProperty('--cover-x', `${x}px`);
-      cover.style.setProperty('--cover-y', `${y}px`);
-      cover.style.setProperty('--tilt-axis-x', `${-y || .001}`);
-      cover.style.setProperty('--tilt-axis-y', `${x}`);
-      cover.style.setProperty('--tilt-angle', `${Math.min(24, Math.hypot(x, y) * 1.35)}deg`);
+      poster.style.setProperty('--cover-x', `${x}px`);
+      poster.style.setProperty('--cover-y', `${y}px`);
+      poster.style.setProperty('--tilt-axis-x', `${-y || .001}`);
+      poster.style.setProperty('--tilt-axis-y', `${x}`);
+      poster.style.setProperty('--tilt-angle', `${Math.min(24, Math.hypot(x, y) * 1.35)}deg`);
       cover.style.setProperty('--character-pitch', `${-y * .85}deg`);
       cover.style.setProperty('--character-yaw', `${x * .75}deg`);
       cover.style.setProperty('--character-roll', `${x * .14}deg`);
@@ -87,16 +88,16 @@ export default function Cover({ language }: { language: LanguageCode }) {
       start();
     };
     const leave = () => { targetX = targetY = targetBlur = 0; targetFocusX = 50; targetFocusY = 32; decorations.forEach(item => { item.targetBlur = 0; }); start(); };
-    cover.addEventListener('pointermove', move);
-    cover.addEventListener('mousemove', move);
-    cover.addEventListener('pointerleave', leave);
-    cover.addEventListener('mouseleave', leave);
+    poster.addEventListener('pointermove', move);
+    poster.addEventListener('mousemove', move);
+    poster.addEventListener('pointerleave', leave);
+    poster.addEventListener('mouseleave', leave);
     return () => {
       cancelAnimationFrame(frame);
-      cover.removeEventListener('pointermove', move);
-      cover.removeEventListener('mousemove', move);
-      cover.removeEventListener('pointerleave', leave);
-      cover.removeEventListener('mouseleave', leave);
+      poster.removeEventListener('pointermove', move);
+      poster.removeEventListener('mousemove', move);
+      poster.removeEventListener('pointerleave', leave);
+      poster.removeEventListener('mouseleave', leave);
     };
   }, []);
 

@@ -31,7 +31,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
 .split-text { display: inline; }
 .split-word { display: inline-block; white-space: pre; }
 .split-letter { display: inline-block; }
-.cover { --cover-x: 0px; --cover-y: 0px; --focus-x: 50%; --focus-y: 32%; position: relative; isolation: isolate; height: calc(100svh - 120px); min-height: 640px; margin-top: 24px; }
+.cover { --focus-x: 50%; --focus-y: 32%; position: relative; isolation: isolate; height: calc(100svh - 120px); min-height: 640px; margin-top: 24px; }
 .cover-scene { position: absolute; inset: 0 0 52px; background: var(--ink); overflow: hidden; clip-path: polygon(8% 0,100% 0,92% 100%,0 100%); }
 .cover-art { position: absolute; z-index: 2; inset: 0; overflow: hidden; pointer-events: none; }
 .character-layer { position: absolute; inset: 0; }

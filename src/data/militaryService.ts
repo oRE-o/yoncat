@@ -1,19 +1,19 @@
 export const militaryService = {
   enlistedOn: '2026-10-26',
-  dischargedOn: '2027-07-26',
-  promotions: [
-    { date: '2027-01-01', title: { kr: '일병', en: 'Airman First Class', jp: '一等兵' } },
-    { date: '2027-07-01', title: { kr: '상병', en: 'Senior Airman', jp: '上等兵' } },
-    { date: '2028-01-01', title: { kr: '병장', en: 'Staff Sergeant', jp: '兵長' } },
-  ],
+  dischargedOn: '2028-07-26',
+  promotionDates: ['2027-01-01', '2027-07-01', '2028-01-01'],
 };
 
+const atKoreanMidnight = (date: string) => Date.parse(`${date}T00:00:00+09:00`);
 const dayInSeconds = 24 * 60 * 60;
-const start = Date.parse(`${militaryService.enlistedOn}T00:00:00+09:00`);
-const end = Date.parse(`${militaryService.dischargedOn}T00:00:00+09:00`);
+const start = atKoreanMidnight(militaryService.enlistedOn);
+const end = atKoreanMidnight(militaryService.dischargedOn);
+const serviceFraction = (now: number) => Math.max(0, Math.min(1, (now - start) / (end - start)));
+
+export const promotionMilestones = militaryService.promotionDates.map(date => serviceFraction(atKoreanMidnight(date)) * 100);
 
 export function getMilitaryServiceProgress(now: number) {
-  const fraction = Math.max(0, Math.min(1, (now - start) / (end - start)));
+  const fraction = serviceFraction(now);
   const remaining = Math.max(0, Math.ceil((end - now) / 1000));
 
   return {
