@@ -14,21 +14,21 @@ type TiltMessage = 'on' | 'off' | 'denied' | 'unavailable';
 const tiltCopy = {
   kr: {
     label: '기울여 이동',
-    on: '오른쪽은 다음 메뉴, 왼쪽은 이전 메뉴',
+    on: '폰을 오른쪽이나 왼쪽으로 빠르게 기울여 이동하세요.',
     off: '기울여 이동을 껐어요.',
     denied: '기기 움직임 권한을 허용해야 해요.',
     unavailable: '이 브라우저에서 기기 움직임을 읽을 수 없어요.',
   },
   en: {
     label: 'Tilt to navigate',
-    on: 'Tilt right for next, left for previous.',
+    on: 'Quickly tilt right for next, left for previous.',
     off: 'Tilt navigation is off.',
     denied: 'Allow motion access to use tilt navigation.',
     unavailable: 'This browser could not read device motion.',
   },
   jp: {
     label: '傾けて移動',
-    on: '右に傾けると次へ、左に傾けると前へ。',
+    on: 'すばやく右に傾けると次へ、左に傾けると前へ。',
     off: '傾けて移動をオフにしました。',
     denied: '端末の動きへのアクセスを許可してください。',
     unavailable: 'このブラウザーでは端末の動きを検出できません。',
@@ -59,7 +59,7 @@ export default function TiltNavigation({ language, onStep }: { language: Languag
       setMessage('unavailable');
     }, 3000);
 
-    const handleOrientation = ({ beta, gamma }: DeviceOrientationEvent) => {
+    const handleOrientation = ({ beta, gamma, timeStamp }: DeviceOrientationEvent) => {
       if (document.hidden || beta === null || gamma === null || !Number.isFinite(beta) || !Number.isFinite(gamma)) return;
       if (!calibrated) {
         calibrated = true;
@@ -72,7 +72,7 @@ export default function TiltNavigation({ language, onStep }: { language: Languag
         screenAngle = nextScreenAngle;
         reset();
       }
-      const direction = readGesture(getScreenTilt(beta, gamma, screenAngle));
+      const direction = readGesture(getScreenTilt(beta, gamma, screenAngle), timeStamp);
       if (direction) step(direction);
     };
 

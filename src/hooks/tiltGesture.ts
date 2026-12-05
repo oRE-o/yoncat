@@ -1,8 +1,10 @@
 export type TiltDirection = -1 | 1;
 
 const radians = Math.PI / 180;
-const activationAngle = 18;
-const resetAngle = 7;
+const activationAngle = 28;
+const neutralAngle = 7;
+const minimumTravel = 18;
+const gestureWindow = 320;
 
 export function getScreenTilt(beta: number, gamma: number, screenAngle: number) {
   // Project gravity onto the horizontal axis of the current screen orientation.
@@ -14,19 +16,34 @@ export function getScreenTilt(beta: number, gamma: number, screenAngle: number) 
 
 export function createTiltGesture() {
   let center: number | undefined;
-  let locked = false;
+  let waitingForCenter = false;
+  let stroke: { direction: TiltDirection; angle: number; startedAt: number } | undefined;
 
-  return (angle: number): TiltDirection | undefined => {
+  return (angle: number, time: number): TiltDirection | undefined => {
     center ??= angle;
     const delta = angle - center;
 
-    if (locked) {
-      if (Math.abs(delta) <= resetAngle) locked = false;
+    if (Math.abs(delta) <= neutralAngle) {
+      waitingForCenter = false;
+      stroke = undefined;
       return;
     }
-    if (Math.abs(delta) < activationAngle) return;
+    if (waitingForCenter) return;
 
-    locked = true;
-    return delta > 0 ? 1 : -1;
+    const direction = delta > 0 ? 1 : -1;
+    if (stroke?.direction !== direction) {
+      stroke = { direction, angle, startedAt: time };
+      return;
+    }
+
+    // Time the observed movement outside the neutral zone, without counting a single sensor jump.
+    if (time - stroke.startedAt > gestureWindow) {
+      waitingForCenter = true;
+      return;
+    }
+    if (Math.abs(delta) < activationAngle || (angle - stroke.angle) * direction < minimumTravel) return;
+
+    waitingForCenter = true;
+    return direction;
   };
 }
