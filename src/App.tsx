@@ -25,7 +25,8 @@ export default function App() {
   const detail = projects.find(project => location.pathname === `/projects/${project.id}`);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
-  const activeNav = location.hash === '#intro-section' ? 'About' : location.hash === '#contact-footer' ? 'Contact' : isProjects ? null : location.hash === '#project-showcase' ? 'Work' : 'Main';
+  const isAbout = location.hash === '#intro-section' || location.hash === '#military-service';
+  const activeNav = isAbout ? 'About' : location.hash === '#contact-footer' ? 'Contact' : isProjects ? null : location.hash === '#project-showcase' ? 'Work' : 'Main';
   useThemeTransition(theme);
   const toggleTheme = () => {
     const next = theme === 'light' ? 'dark' : 'light';
@@ -61,7 +62,7 @@ export default function App() {
       </header>
       <main>
         <Routes><Route path="/projects/:id" element={<ProjectDetail key={location.pathname} language={language} />} /><Route path="/projects" element={<AllProjects language={language} />} /><Route path="*" element={<>
-        <Cover />
+        <Cover language={language} />
         <Reveal className="cover-index"><a href={contactData.socials[0].url} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true"><Icon name="up-right" /></span></a><a href={contactData.socials[1].url} target="_blank" rel="noopener noreferrer">Twitter <span aria-hidden="true"><Icon name="up-right" /></span></a><a href={`mailto:${contactData.email}`}>Email <span aria-hidden="true"><Icon name="up-right" /></span></a><a href="#project-showcase">Explore work <span aria-hidden="true"><Icon name="up-right" /></span></a></Reveal>
         <About language={language} />
         <Projects language={language} />

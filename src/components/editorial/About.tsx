@@ -9,6 +9,8 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { militaryService } from '../../data/militaryService';
+import { MilitaryServiceExperience } from './MilitaryService';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -19,7 +21,8 @@ export default function About({ language }: { language: LanguageCode }) {
   const section = useRef<HTMLElement>(null);
   const [expanded, setExpanded] = useState(false);
   const sorted = [...experiences].sort((a, b) => b.id - a.id);
-  const years = [...new Set([...experiences].sort((a, b) => b.id - a.id).map(item => item.period.match(/\d{4}/)?.[0] ?? ''))];
+  const serviceYear = militaryService.enlistedOn.slice(0, 4);
+  const years = [...new Set([serviceYear, ...sorted.map(item => item.period.match(/\d{4}/)?.[0] ?? '')])];
   const recentYears = ['2026', '2025', '2024'];
   const toggleLabel = { kr: expanded ? '접기' : '펼치기', en: expanded ? 'Show less' : 'Show all', jp: expanded ? '閉じる' : 'すべて見る' }[language];
   useLayoutEffect(() => {
@@ -46,7 +49,9 @@ export default function About({ language }: { language: LanguageCode }) {
           <AnimatePresence initial={false}>{years.filter(year => expanded || recentYears.includes(year)).map(year => <motion.div key={year} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: .75, ease: [.22, 1, .36, 1] }} onAnimationComplete={() => ScrollTrigger.refresh()}>
           <div className="experience-year-group">
             <h4 className="experience-year">{year}</h4>
-            <div className="experience-year-entries"><AnimatePresence initial={false}>{sorted.filter(item => item.period.match(/\d{4}/)?.[0] === year).filter((_, index) => expanded || index < 2).map(item => <motion.div key={item.id} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} style={{ overflow: 'hidden' }} transition={{ duration: .75, ease: [.22, 1, .36, 1] }} onAnimationComplete={() => ScrollTrigger.refresh()}>
+            <div className="experience-year-entries">
+              {year === serviceYear && <MilitaryServiceExperience language={language} />}
+              <AnimatePresence initial={false}>{sorted.filter(item => item.period.match(/\d{4}/)?.[0] === year).filter((_, index) => expanded || index < 2).map(item => <motion.div key={item.id} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} style={{ overflow: 'hidden' }} transition={{ duration: .75, ease: [.22, 1, .36, 1] }} onAnimationComplete={() => ScrollTrigger.refresh()}>
               <motion.div initial={{ opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .1 }} transition={{ duration: .95, ease: [.22, 1, .36, 1] }}>
               <article className={'experience-entry' + (item.id === 8 ? ' experience-entry-featured' : '')}>
                 <p className="experience-period">{item.period}</p>

@@ -3,10 +3,12 @@ import './HeroMotion.css';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { contactData } from '../../data/contactData';
+import type { LanguageCode } from '../../data/i18n';
+import { MilitaryServiceCountdown } from './MilitaryService';
 
-export default function Cover() {
+export default function Cover({ language }: { language: LanguageCode }) {
   const [blurEnabled, setBlurEnabled] = useState(true);
-  const coverRef = useRef<HTMLElement>(null);
+  const coverRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     let observer: IntersectionObserver;
     const context = gsap.context(() => {
@@ -99,22 +101,25 @@ export default function Cover() {
   }, []);
 
   return (
-    <section className="cover" id="hero-poster" ref={coverRef} onDragStart={event => event.preventDefault()} data-blur={blurEnabled ? 'on' : 'off'} aria-labelledby="cover-title">
-      <div className="cover-scene">
-        <span className="cover-chip chip-otaku">#OTAKU</span>
-        <span className="cover-chip chip-code" lang="ja">ゲーム制作</span>
-        <span className="cover-spark spark-back" aria-hidden="true">✦</span>
-        <div className="cover-art">
-          <div className="character-layer character-blurred"><img src="/art/original-character.png" alt="Upper-body portrait of Sonagii’s original character" width="2929" height="4648" fetchPriority="high" draggable="false" /></div>
-          <div className="character-layer character-focused" aria-hidden="true"><img src="/art/original-character.png" alt="" width="2929" height="4648" draggable="false" /></div>
+    <section className="cover-with-service" id="hero-poster" aria-labelledby="cover-title">
+      <div className="cover" ref={coverRef} onDragStart={event => event.preventDefault()} data-blur={blurEnabled ? 'on' : 'off'}>
+        <div className="cover-scene">
+          <span className="cover-chip chip-otaku">#OTAKU</span>
+          <span className="cover-chip chip-code" lang="ja">ゲーム制作</span>
+          <span className="cover-spark spark-back" aria-hidden="true">✦</span>
+          <div className="cover-art">
+            <div className="character-layer character-blurred"><img src="/art/original-character.png" alt="Upper-body portrait of Sonagii’s original character" width="2929" height="4648" fetchPriority="high" draggable="false" /></div>
+            <div className="character-layer character-focused" aria-hidden="true"><img src="/art/original-character.png" alt="" width="2929" height="4648" draggable="false" /></div>
+          </div>
+          <div className="cover-light-line" aria-hidden="true"><span className="cover-light-travel" /></div>
         </div>
-        <div className="cover-light-line" aria-hidden="true"><span className="cover-light-travel" /></div>
+        <HeroLink className="chip-github" href={contactData.socials[0].url} label="GitHub" icon="github" />
+        <HeroLink className="chip-draw" lang="ja" ariaLabel="お絵かき — Twitter @oreodraw" href={contactData.socials[1].url} label="お絵かき" icon="twitter" />
+        <span className="cover-spark spark-front" aria-hidden="true">✦</span>
+        <h1 id="cover-title">sonagii_</h1>
+        <button className="cover-blur-toggle" type="button" aria-label="Blur effect" aria-pressed={blurEnabled} onClick={() => setBlurEnabled(value => !value)}><span aria-hidden="true" />Blur {blurEnabled ? 'on' : 'off'}</button>
       </div>
-      <HeroLink className="chip-github" href={contactData.socials[0].url} label="GitHub" icon="github" />
-      <HeroLink className="chip-draw" lang="ja" ariaLabel="お絵かき — Twitter @oreodraw" href={contactData.socials[1].url} label="お絵かき" icon="twitter" />
-      <span className="cover-spark spark-front" aria-hidden="true">✦</span>
-      <h1 id="cover-title">sonagii_</h1>
-      <button className="cover-blur-toggle" type="button" aria-label="Blur effect" aria-pressed={blurEnabled} onClick={() => setBlurEnabled(value => !value)}><span aria-hidden="true" />Blur {blurEnabled ? 'on' : 'off'}</button>
+      <MilitaryServiceCountdown language={language} />
     </section>
   );
 }
